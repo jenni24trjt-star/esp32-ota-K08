@@ -10,7 +10,7 @@ SSID = "jennie"
 PASSWORD = "hasugian22"
 
 # Versi kode saat ini di ESP32
-CURRENT_VERSION = 4
+CURRENT_VERSION = 5
 
 # Link Raw GitHub Anda
 VERSION_URL = "https://raw.githubusercontent.com/jenni24trjt-star/esp32-ota-K08/main/version.txt"
@@ -90,12 +90,12 @@ while True:
     led.on()
     buzzer_on(2000)  # Buzzer dinyalakan pada Versi 2
     print("LED ON - BUZZER ON (Versi 3)")
-    sleep(0.5)
+    sleep(2)
 
     led.off()
     buzzer_off()
     print("LED OFF - BUZZER OFF")
-    sleep(0.5)
+    sleep(2)
     # -------------------------------------------------
 
     # Cek update OTA setiap 15 detik tanpa perlu restart manual
