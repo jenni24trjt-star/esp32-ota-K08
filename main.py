@@ -107,8 +107,8 @@ counter = 0
 while True:
     # --- BAGIAN PROGRAM YANG DIUBAH SAAT DEMO ---
     led.on()
-    buzzer_off()  # Versi 1: buzzer mati
-    print("LED ON - BUZZER OFF (Versi 1)")
+   buzzer_on(2000)  # Ubah dari buzzer_off() menjadi buzzer_on(2000)
+    print("LED ON - BUZZER ON (v5)")
     sleep(0.5)
 
     led.off()
