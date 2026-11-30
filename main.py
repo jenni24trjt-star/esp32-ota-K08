@@ -90,12 +90,12 @@ while True:
     led.on()
     buzzer_on(2000)  # Buzzer dinyalakan pada Versi 2
     print("LED ON - BUZZER ON (Versi 3)")
-    sleep(2)
+    sleep(0.5)
 
     led.off()
     buzzer_off()
     print("LED OFF - BUZZER OFF")
-    sleep(2)
+    sleep(0.5)
     # -------------------------------------------------
 
     # Cek update OTA setiap 15 detik tanpa perlu restart manual
