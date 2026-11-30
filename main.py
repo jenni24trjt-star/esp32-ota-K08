@@ -89,7 +89,7 @@ while True:
     # --- BAGIAN INI YANG NANTI DIUBAH SAAT DEMO OTA ---
     led.on()
     buzzer_on(2000)  # Buzzer dinyalakan pada Versi 2
-    print("LED ON - BUZZER ON (Versi 2)")
+    print("LED ON - BUZZER ON (Versi 3)")
     sleep(0.5)
 
     led.off()
