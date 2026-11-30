@@ -1,4 +1,5 @@
 import os
+import time
 import network
 import urequests
 import machine
@@ -10,20 +11,14 @@ NODE_ID = "NODE-01-K08"
 SSID = "jennie"
 PASSWORD = "hasugian22"
 
-# Naikkan angka ini SETIAP KALI mengubah kode di GitHub!
-CURRENT_VERSION = 4
+# Versi kode saat ini
+CURRENT_VERSION = 1
 
-# Menggunakan GitHub API (Real-time tanpa delay cache Raw GitHub)
-VERSION_URL = "https://api.github.com/repos/jenni24trjt-star/esp32-ota-K08/contents/version.txt"
-CODE_URL = "https://api.github.com/repos/jenni24trjt-star/esp32-ota-K08/contents/main.py"
+# Link Raw GitHub
+VERSION_URL = "https://raw.githubusercontent.com/jenni24trjt-star/esp32-ota-K08/main/version.txt"
+CODE_URL = "https://raw.githubusercontent.com/jenni24trjt-star/esp32-ota-K08/main/main.py"
 
-HEADERS = {
-    "User-Agent": "ESP32-OTA-Client",
-    "Accept": "application/vnd.github.v3.raw",
-    "Cache-Control": "no-cache"
-}
-
-# Folder sementara (Staging)
+# Folder sementara (Staging) agar tidak menimpa main.py yang sedang berjalan
 TEMP_DIR = "ota_update"
 TEMP_FILE = TEMP_DIR + "/main_new.py"
 
@@ -34,6 +29,7 @@ buzzer.duty(0)
 # ===============================================
 
 def ensure_temp_dir():
+    # Membuat folder 'ota_update' jika belum ada
     if TEMP_DIR not in os.listdir():
         os.mkdir(TEMP_DIR)
 
@@ -41,6 +37,7 @@ def connect_wifi():
     wifi = network.WLAN(network.STA_IF)
     wifi.active(True)
     if not wifi.isconnected():
+        print("Menghubungkan ke WiFi...")
         wifi.connect(SSID, PASSWORD)
         timeout = 20
         while not wifi.isconnected() and timeout > 0:
@@ -50,41 +47,44 @@ def connect_wifi():
 
 def check_ota_update():
     try:
-        res_ver = urequests.get(VERSION_URL, headers=HEADERS)
+        # Anti-cache agar perubahan di GitHub langsung terbaca detik itu juga
+        anti_cache = "?t=" + str(time.ticks_ms())
+        
+        res_ver = urequests.get(VERSION_URL + anti_cache)
         if res_ver.status_code != 200:
-            print("[OTA] Gagal cek versi, status:", res_ver.status_code)
             res_ver.close()
             return
         latest_version = int(res_ver.text.strip())
         res_ver.close()
 
-        print(f"[OTA] Lokal: v{CURRENT_VERSION} | GitHub: v{latest_version}")
+        print(f"[OTA] Versi Lokal: {CURRENT_VERSION} | Versi Server: {latest_version}")
 
         if latest_version > CURRENT_VERSION:
-            print("[OTA] Versi baru ditemukan! Mengunduh ke folder sementara...")
+            print("[OTA] Update ditemukan! Mengunduh ke folder sementara...")
             ensure_temp_dir()
             
-            res_code = urequests.get(CODE_URL, headers=HEADERS)
+            res_code = urequests.get(CODE_URL + anti_cache)
             if res_code.status_code == 200:
                 new_code = res_code.text
                 res_code.close()
 
-                # 1. Simpan ke folder sementara dulu
+                # 1. Simpan ke folder sementara dulu (aman dari korup)
                 with open(TEMP_FILE, "w") as f:
                     f.write(new_code)
+                print(f"[OTA] Berhasil disimpan di {TEMP_FILE}")
 
-                # 2. Pindahkan ke main.py utama
+                # 2. Ganti main.py lama dengan file dari folder sementara
                 if "main.py" in os.listdir():
                     os.remove("main.py")
                 os.rename(TEMP_FILE, "main.py")
+                print("[OTA] File utama diperbarui! Melakukan auto-reboot...")
                 
-                print("[OTA] Sukses! Auto-reboot dalam 1 detik...")
                 sleep(1)
-                machine.reset()
+                machine.reset()  # Otomatis restart & jalankan main.py baru tanpa Run manual
             else:
                 res_code.close()
     except Exception as e:
-        print("[OTA] Error:", e)
+        print("[OTA] Gagal mengecek update:", e)
 
 def buzzer_on(freq=2000):
     buzzer.freq(freq)
@@ -95,7 +95,8 @@ def buzzer_off():
 
 # ================= PROGRAM UTAMA =================
 print("================================")
-print("ESP32 OTA SYSTEM -", NODE_ID)
+print("ESP32 REMOTE UPDATE SYSTEM")
+print("Node:", NODE_ID)
 print("================================")
 
 if connect_wifi():
@@ -104,19 +105,19 @@ if connect_wifi():
 
 counter = 0
 while True:
-    # --- UBAH BAGIAN INI SAAT DEMO ---
+    # --- BAGIAN PROGRAM YANG DIUBAH SAAT DEMO ---
     led.on()
-    buzzer_off()  # v1: buzzer mati
-    print("LED ON - BUZZER OFF (v1)")
+    buzzer_off()  # Versi 1: buzzer mati
+    print("LED ON - BUZZER OFF (Versi 1)")
     sleep(0.5)
 
     led.off()
     buzzer_off()
     print("LED OFF - BUZZER OFF")
     sleep(0.5)
-    # ---------------------------------
+    # --------------------------------------------
 
-    # Cek update tiap 5 siklus
+    # Cek update otomatis setiap 5 detik
     counter += 1
     if counter >= 5:
         counter = 0
