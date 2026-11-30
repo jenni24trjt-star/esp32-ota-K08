@@ -113,7 +113,7 @@ while True:
     led.off()
     buzzer_off()
     print("LED OFF - BUZZER OFF")
-    sleep(2)
+    sleep(0.5)
     # ---------------------------------
 
     # Cek update tiap 5 siklus
