@@ -10,7 +10,7 @@ SSID = "jennie"
 PASSWORD = "hasugian22"
 
 # Versi kode saat ini di ESP32
-CURRENT_VERSION = 3
+CURRENT_VERSION = 4
 
 # Link Raw GitHub Anda
 VERSION_URL = "https://raw.githubusercontent.com/jenni24trjt-star/esp32-ota-K08/main/version.txt"
