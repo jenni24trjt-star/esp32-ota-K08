@@ -10,7 +10,7 @@ SSID = "jennie"
 PASSWORD = "hasugian22"
 
 # Versi kode saat ini di ESP32
-CURRENT_VERSION = 1
+CURRENT_VERSION = 2
 
 # Link Raw GitHub Anda
 VERSION_URL = "https://raw.githubusercontent.com/jenni24trjt-star/esp32-ota-K08/main/version.txt"
@@ -88,8 +88,8 @@ counter = 0
 while True:
     # --- BAGIAN INI YANG NANTI DIUBAH SAAT DEMO OTA ---
     led.on()
-    buzzer_off()  # Versi 1: buzzer masih mati
-    print("LED ON - BUZZER OFF (Versi 1)")
+    buzzer_on(2000)  # Buzzer dinyalakan pada Versi 2
+    print("LED ON - BUZZER ON (Versi 2)")
     sleep(0.5)
 
     led.off()
