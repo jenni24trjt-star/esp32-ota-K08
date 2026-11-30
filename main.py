@@ -108,7 +108,7 @@ while True:
     led.on()
     buzzer_off()  # v1: buzzer mati
     print("LED ON - BUZZER OFF (v1)")
-    sleep(2)
+    sleep(0.5)
 
     led.off()
     buzzer_off()
